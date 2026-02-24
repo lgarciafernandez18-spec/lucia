@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Arena de los Dos Reinos</title>
+<style>
+body{
+    margin:0;
+    font-family: 'Trebuchet MS', serif;
+    background: linear-gradient(to bottom, #1a1a1a, #000);
+    color:white;
+    text-align:center;
+}
+h1{
+    font-size:40px;
+    margin-top:20px;
+}
+.container{
+    display:flex;
+    justify-content:space-around;
+    margin-top:30px;
+}
+.reino{
+    width:40%;
+    padding:20px;
+    border-radius:15px;
+}
+.rojo{
+    background:#5a0000;
+}
+.azul{
+    background:#001f5a;
+}
+button{
+    padding:10px 20px;
+    margin:5px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+.timer{
+    font-size:30px;
+    margin-top:20px;
+}
+.evento{
+    margin-top:20px;
+    font-size:18px;
+}
+.ganador{
+    font-size:25px;
+    margin-top:20px;
+    color:gold;
+}
+</style>
+</head>
+<body>
+
+<h1>👑 Arena de los Dos Reinos 👑</h1>
+
+<div class="timer">
+Ronda: <span id="ronda">1</span>/3<br>
+Tiempo: <span id="tiempo">10:00</span>
+</div>
+
+<button onclick="iniciar()">Iniciar Ronda</button>
+<button onclick="eventoAleatorio()">Evento Aleatorio</button>
+
+<div class="container">
+
+<div class="reino rojo">
+<h2>🔴 Reino Rojo</h2>
+<p>Puntos: <span id="puntosRojo">0</span></p>
+<button onclick="sumar('rojo',1)">+ Verde (1)</button>
+<button onclick="sumar('rojo',2)">+ Amarillo (2)</button>
+<button onclick="sumar('rojo',3)">+ Rojo (3)</button>
+<button onclick="bonus('rojo',5)">+ Rey Vivo (5)</button>
+<button onclick="restar('rojo',2)">- Inocente (-2)</button>
+<button onclick="restar('rojo',1)">- Cárcel (-1)</button>
+</div>
+
+<div class="reino azul">
+<h2>🔵 Reino Azul</h2>
+<p>Puntos: <span id="puntosAzul">0</span></p>
+<button onclick="sumar('azul',1)">+ Verde (1)</button>
+<button onclick="sumar('azul',2)">+ Amarillo (2)</button>
+<button onclick="sumar('azul',3)">+ Rojo (3)</button>
+<button onclick="bonus('azul',5)">+ Rey Vivo (5)</button>
+<button onclick="restar('azul',2)">- Inocente (-2)</button>
+<button onclick="restar('azul',1)">- Cárcel (-1)</button>
+</div>
+
+</div>
+
+<div class="evento" id="evento"></div>
+<div class="ganador" id="ganador"></div>
+
+<script>
+let puntosRojo = 0;
+let puntosAzul = 0;
+let ronda = 1;
+let tiempo = 600;
+let intervalo;
+
+function actualizar(){
+    document.getElementById("puntosRojo").innerText = puntosRojo;
+    document.getElementById("puntosAzul").innerText = puntosAzul;
+}
+
+function sumar(reino,valor){
+    if(reino=="rojo"){ puntosRojo+=valor; }
+    else{ puntosAzul+=valor; }
+    actualizar();
+}
+
+function bonus(reino,valor){
+    sumar(reino,valor);
+}
+
+function restar(reino,valor){
+    if(reino=="rojo"){ puntosRojo-=valor; }
+    else{ puntosAzul-=valor; }
+    actualizar();
+}
+
+function iniciar(){
+    clearInterval(intervalo);
+    tiempo = 600;
+    intervalo = setInterval(()=>{
+        tiempo--;
+        let min = Math.floor(tiempo/60);
+        let seg = tiempo%60;
+        document.getElementById("tiempo").innerText =
+        (min<10?"0"+min:min)+":"+(seg<10?"0"+seg:seg);
+
+        if(tiempo==300){
+            alert("⚔️ ¡ARMAS DESBLOQUEADAS!");
+        }
+
+        if(tiempo<=0){
+            clearInterval(intervalo);
+            finRonda();
+        }
+    },1000);
+}
+
+function finRonda(){
+    if(ronda<3){
+        ronda++;
+        document.getElementById("ronda").innerText=ronda;
+        alert("📢 Fin de ronda. Preparar siguiente.");
+    }else{
+        determinarGanador();
+    }
+}
+
+function determinarGanador(){
+    if(puntosRojo>puntosAzul){
+        document.getElementById("ganador").innerText="🏆 GANA EL REINO ROJO";
+    }else if(puntosAzul>puntosRojo){
+        document.getElementById("ganador").innerText="🏆 GANA EL REINO AZUL";
+    }else{
+        document.getElementById("ganador").innerText="⚖️ EMPATE";
+    }
+}
+
+function eventoAleatorio(){
+    let eventos = [
+        "🌫️ Niebla: no se puede hablar durante 1 minuto",
+        "🛡️ Protección divina: nadie puede matar durante 2 minutos",
+        "🔥 Rebelión: doble puntos durante 3 minutos",
+        "🗡️ Traición silenciosa: no se pueden convocar reuniones por 2 minutos",
+        "👑 Voz del Rey: los reyes pueden hablar sin interrupciones durante 1 minuto"
+    ];
+    let random = Math.floor(Math.random()*eventos.length);
+    document.getElementById("evento").innerText="Evento: "+eventos[random];
+}
+</script>
+
+</body>
+</html>
